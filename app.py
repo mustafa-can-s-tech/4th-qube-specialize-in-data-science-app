@@ -769,6 +769,7 @@ def discover_and_load_artifacts(category_name, project_name):
         elif item.suffix in [".pkl", ".joblib"]:
             fname_lower = item.name.lower()
             loaded_obj = safe_load_joblib(item)
+            if loaded_obj is None: continue
 
             if "feature" in fname_lower or "col" in fname_lower:
                 artifacts["features"] = loaded_obj
