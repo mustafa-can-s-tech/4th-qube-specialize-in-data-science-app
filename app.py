@@ -720,8 +720,13 @@ def safe_load_joblib(filepath):
     try:
         return joblib.load(filepath)
     except Exception:
-        with open(filepath, "rb") as f:
-            return pickle.load(f)
+        try:
+            with open(filepath, "rb") as f:
+                return pickle.load(f)
+        except Exception as e:
+            st.warning(f"⚠️ `{filepath.name}` yüklenirken sürüm uyuşmazlığı oluştu: {e}")
+            return None
+
 
 @st.cache_resource
 def discover_and_load_artifacts(category_name, project_name):
