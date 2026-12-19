@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 import matplotlib.pyplot as plt
 import seaborn as sns
+from huggingface_hub import snapshot_download
 
 st.set_page_config(
     page_title="4th Qube - Specialize in Data Science",
@@ -684,17 +685,39 @@ def select_project(proj_name):
 # -----------------------------------------------------------------------------
 # OTOMATİK MODEL VE DOSYA TARAMA YARDIMCI FONKSİYONLARI
 # -----------------------------------------------------------------------------
+# Hugging Face Model Hub Depo Adın
+HF_REPO_ID = "mustafa-can-s-tech/4th-qube-specialize-in-data-science"
+
+@st.cache_resource
+def sync_models_from_hf():
+    """
+    Eğer yerel dizinde 8 ana kategori klasörü yoksa (Streamlit Cloud ortamındaysa),
+    Hugging Face Model Hub deposundan tüm model klasörlerini otomatik indirir.
+    """
+    sample_dir = BASE_DIR / "Regression"
+    if sample_dir.exists():
+        return BASE_DIR
+
+    downloaded_path = snapshot_download(
+        repo_id=HF_REPO_ID,
+        repo_type="model"
+    )
+    return Path(downloaded_path)
+
+ACTIVE_ROOT_DIR = sync_models_from_hf()
+
 def get_project_dir(category_name, project_name):
-    direct_path = BASE_DIR / category_name / project_name
+    direct_path = ACTIVE_ROOT_DIR / category_name / project_name
     if direct_path.exists():
         return direct_path
-    if BASE_DIR.exists():
-        for cat_dir in BASE_DIR.iterdir():
+    if ACTIVE_ROOT_DIR.exists():
+        for cat_dir in ACTIVE_ROOT_DIR.iterdir():
             if cat_dir.is_dir() and cat_dir.name.lower() == category_name.lower():
                 for proj_dir in cat_dir.iterdir():
                     if proj_dir.is_dir() and proj_dir.name.lower() == project_name.lower():
                         return proj_dir
     return direct_path
+
 
 
 def safe_load_joblib(filepath):
