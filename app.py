@@ -659,43 +659,19 @@ CATEGORIES = [
     }
 ]
 
-# -----------------------------------------------------------------------------
-# SESSION STATE YÖNETİMİ
-# -----------------------------------------------------------------------------
-if "selected_category" not in st.session_state:
-    st.session_state.selected_category = None
-if "selected_project" not in st.session_state:
-    st.session_state.selected_project = None
+from huggingface_hub import snapshot_download
 
-
-def go_home():
-    st.session_state.selected_category = None
-    st.session_state.selected_project = None
-
-
-def select_category(cat_name):
-    st.session_state.selected_category = cat_name
-    st.session_state.selected_project = None
-
-
-def select_project(proj_name):
-    st.session_state.selected_project = proj_name
-
-
-# -----------------------------------------------------------------------------
-# OTOMATİK MODEL VE DOSYA TARAMA YARDIMCI FONKSİYONLARI
-# -----------------------------------------------------------------------------
 # Hugging Face Model Hub Depo Adın
 HF_REPO_ID = "mustafa-can-s-tech/4th-qube-specialize-in-data-science"
 
 @st.cache_resource
 def sync_models_from_hf():
     """
-    Eğer yerel dizinde 8 ana kategori klasörü yoksa (Streamlit Cloud ortamındaysa),
-    Hugging Face Model Hub deposundan tüm model klasörlerini otomatik indirir.
+    Yerel bilgisayarda .pkl model dosyaları varsa oradan okur;
+    Streamlit Cloud üzerinde (sadece .ipynb varsa) Hugging Face Hub'dan indirir.
     """
-    sample_dir = BASE_DIR / "Regression"
-    if sample_dir.exists():
+    local_models = list((BASE_DIR / "Regression").rglob("*.pkl")) if (BASE_DIR / "Regression").exists() else []
+    if len(local_models) > 0:
         return BASE_DIR
 
     downloaded_path = snapshot_download(
@@ -706,6 +682,28 @@ def sync_models_from_hf():
 
 ACTIVE_ROOT_DIR = sync_models_from_hf()
 
+# -----------------------------------------------------------------------------
+# SESSION STATE YÖNETİMİ
+# -----------------------------------------------------------------------------
+if "selected_category" not in st.session_state:
+    st.session_state.selected_category = None
+if "selected_project" not in st.session_state:
+    st.session_state.selected_project = None
+
+def go_home():
+    st.session_state.selected_category = None
+    st.session_state.selected_project = None
+
+def select_category(cat_name):
+    st.session_state.selected_category = cat_name
+    st.session_state.selected_project = None
+
+def select_project(proj_name):
+    st.session_state.selected_project = proj_name
+
+# -----------------------------------------------------------------------------
+# OTOMATİK MODEL VE DOSYA TARAMA YARDIMCI FONKSİYONLARI
+# -----------------------------------------------------------------------------
 def get_project_dir(category_name, project_name):
     direct_path = ACTIVE_ROOT_DIR / category_name / project_name
     if direct_path.exists():
@@ -718,15 +716,12 @@ def get_project_dir(category_name, project_name):
                         return proj_dir
     return direct_path
 
-
-
 def safe_load_joblib(filepath):
     try:
         return joblib.load(filepath)
     except Exception:
         with open(filepath, "rb") as f:
             return pickle.load(f)
-
 
 @st.cache_resource
 def discover_and_load_artifacts(category_name, project_name):
@@ -787,7 +782,6 @@ def discover_and_load_artifacts(category_name, project_name):
 
     return artifacts
 
-
 def align_features_and_predict(artifacts, input_dict, is_clustering=False):
     """
     Kullanıcı girdisini modelin beklediği sütun sırasına ve ölçekleyiciye göre
@@ -819,6 +813,7 @@ def align_features_and_predict(artifacts, input_dict, is_clustering=False):
     if is_clustering:
         return int(model.predict(x_ready)[0])
     return model.predict(x_ready)[0]
+
 
 # -----------------------------------------------------------------------------
 # PROJE BAZLI ETKİLEŞİMLİ ARAYÜZLER (21 PROJE)
