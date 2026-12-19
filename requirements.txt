@@ -29,3 +29,4 @@ Pillow
 opencv-python-headless
 tqdm
 requests
+huggingface_hub
