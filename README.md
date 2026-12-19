@@ -67,8 +67,8 @@ The repository and application are organized into **8 core domains** with **21 e
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
-   cd your-repo-name
+   git clone https://github.com/mustafa-can-s-tech/
+   cd 4th-qube-specialize-in-data-science-app.git
    ```
 
 2. **Install dependencies:**
